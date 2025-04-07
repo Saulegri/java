@@ -2,38 +2,44 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
+import java.util.function.UnaryOperator;
 
 public class Main {
     public static void main(String[] args) {
-        String[] names = {"Bob", "Anna", "Lina", "Eve", "Saule"};
+        String[] names = {"Bob", "Anna", "Lina", "Eve", "Saule", "Arvo" , "Emma" , "Liga"};
 
         System.out.println("\nNames: " + Arrays.toString(names));
-        Arrays.setAll(names, i -> names[i].toUpperCase());
-        System.out.println("\nUppecase names: " + Arrays.toString(names));
+
+        List<UnaryOperator<String>> transformations = new ArrayList<>();
+        transformations.add(String::toUpperCase);
+        transformations.add(String::trim);
 
         Random random = new Random();
-        Arrays.setAll(names, i -> {
+        transformations.add(name -> {
             char middleInitial = (char) ('A' + random.nextInt(26));
-            return names[i] + " " + middleInitial + ".";
+            return name + " " + middleInitial + ".";
         });
-        System.out.println("\nRandom middle initial:");
-        Arrays.asList(names).forEach(name -> System.out.println(name));
 
-        Arrays.setAll(names, i -> {
-            String firstName = names[i].substring(0, names[i].indexOf(" "));
-            String lastName = new StringBuilder(firstName).reverse().toString();
-            return names[i] + " " + lastName;
-        });
-        System.out.println("\nLast name:");
-        Arrays.asList(names).forEach(name -> System.out.println(name));
-
-        List<String> namesList = new ArrayList<>(Arrays.asList(names));
-        namesList.removeIf(name -> {
+        transformations.add(name -> {
             String firstName = name.substring(0, name.indexOf(" "));
-            String lastName = name.substring(name.lastIndexOf(" ") + 1);
-            return firstName.equals(lastName);
+            String lastName = new StringBuilder(firstName).reverse().toString();
+            return name + " " + lastName;
         });
-        System.out.println("\nRemoving names where last name equals first name:");
-        namesList.forEach(name -> System.out.println(name));
+        transformations.add(name -> (random.nextBoolean() ? "Mr. " : "Ms. ") + name);
+
+
+        transformNames(names, transformations);
+        System.out.println("\nTransformed names:");
+        Arrays.asList(names).forEach(System.out::println);
     }
-}
+
+        public static void transformNames(String[] names, List<UnaryOperator<String>> transformations) {
+            Arrays.setAll(names, i -> {
+                String transformedName = names[i];
+                for (UnaryOperator<String> transformation : transformations) {
+                    transformedName = transformedName.transform(transformation);
+                }
+                return transformedName;
+            });
+        }
+    }
