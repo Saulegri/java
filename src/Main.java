@@ -1,45 +1,14 @@
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
-import java.util.function.UnaryOperator;
-
 public class Main {
     public static void main(String[] args) {
-        String[] names = {"Bob", "Anna", "Lina", "Eve", "Saule", "Arvo" , "Emma" , "Liga"};
+        Theatre theatre = new Theatre("Saule Theatre", 3, 60);
 
-        System.out.println("\nNames: " + Arrays.toString(names));
+        theatre.reserveSeat("A003");
+        theatre.printSeatMap();
 
-        List<UnaryOperator<String>> transformations = new ArrayList<>();
-        transformations.add(String::toUpperCase);
-        transformations.add(String::trim);
+        theatre.reserveSeatsForAgent(5, 'B', 'B', 2, 6);
+        theatre.printSeatMap();
 
-        Random random = new Random();
-        transformations.add(name -> {
-            char middleInitial = (char) ('A' + random.nextInt(26));
-            return name + " " + middleInitial + ".";
-        });
-
-        transformations.add(name -> {
-            String firstName = name.substring(0, name.indexOf(" "));
-            String lastName = new StringBuilder(firstName).reverse().toString();
-            return name + " " + lastName;
-        });
-        transformations.add(name -> (random.nextBoolean() ? "Mr. " : "Ms. ") + name);
-
-
-        transformNames(names, transformations);
-        System.out.println("\nTransformed names:");
-        Arrays.asList(names).forEach(System.out::println);
+        System.out.println("\nAgent trying to reserve 2 seats in rows M to J:");
+        theatre.reserveSeatsForAgent(2, 'M', 'J', 1, 10);
     }
-
-        public static void transformNames(String[] names, List<UnaryOperator<String>> transformations) {
-            Arrays.setAll(names, i -> {
-                String transformedName = names[i];
-                for (UnaryOperator<String> transformation : transformations) {
-                    transformedName = transformedName.transform(transformation);
-                }
-                return transformedName;
-            });
-        }
-    }
+}
