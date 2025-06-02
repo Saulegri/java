@@ -1,31 +1,64 @@
-import java.util.Date;
+import Bank.Bank;
+import Bank.BankCustomer;
+import Bank.BankAccount;
+import Transaction.Transaction;
+
+
+import java.util.List;
+import java.util.Map;
 
 public class Main {
     public static void main(String[] args) {
-        Store store = new Store();
 
-        Product apple = new Product("A1", "Apple", "Lilo", "produce");
-        Product milk = new Product("M1", "Milk", "Dvaro", "dairy");
-        Product bread = new Product("V1", "Bread", "Biržų", "bake");
+        Bank bank = new Bank(123456789);
+        bank.addCustomer("Saule Gri", 1000.0, 500.0);
 
-        store.addInventoryItem(new InventoryItem(apple, 100, 50, 20, 0.5));
-        store.addInventoryItem(new InventoryItem(milk, 50, 30, 10, 2.0));
-        store.addInventoryItem(new InventoryItem(bread, 10, 10, 9, 4.0));
+        String customerId = "000000000000001";
+        BankCustomer customer = bank.getCustomer(customerId);
 
-        Cart cart = store.checkOutCart("C1", "online", new Date());
+        if (customer != null) {
+            System.out.println("Customer: " + customer.getName());
+            System.out.println("Customer ID: " + customer.getCustomerId());
 
-        store.inventory.get(apple).reserveItem(5);
-        store.inventory.get(milk).reserveItem(2);
-        store.inventory.get(bread).reserveItem(1);
-        cart.addItem(apple, 5);
-        cart.addItem(milk, 2);
-        cart.addItem(bread, 1);
+            BankAccount checkingAccount = customer.getAccount(BankAccount.AccountType.CHECKING);
+            BankAccount savingsAccount = customer.getAccount(BankAccount.AccountType.SAVINGS);
 
-        cart.printSalesSlip(store.inventory);
+            System.out.println("Checking Balance: €" + checkingAccount.getBalance());
+            System.out.println("Savings Balance: €" + savingsAccount.getBalance());
 
-        store.inventory.get(apple).sellItem(5);
-        store.inventory.get(milk).sellItem(2);
-        store.inventory.get(bread).sellItem(1);
+            try {
+                bank.doTransaction(customerId, BankAccount.AccountType.CHECKING, -100.0);
+                bank.doTransaction(customerId, BankAccount.AccountType.SAVINGS, 200.0);
+                bank.doTransaction(customerId, BankAccount.AccountType.CHECKING, 50.0);
 
+                System.out.println("\nAfter transactions:");
+                System.out.println("Checking Balance: €" + checkingAccount.getBalance());
+                System.out.println("Savings Balance: €" + savingsAccount.getBalance());
+
+                System.out.println("\nChecking Account Transactions:");
+                Map<Long, Transaction> transactions = checkingAccount.getTransactions();
+                for (Transaction transaction : transactions.values()) {
+                    System.out.println(transaction);
+                }
+
+                try {
+                    transactions.clear();
+                } catch (UnsupportedOperationException e) {
+                    System.out.println("\nTransactions map is unmodifiable");
+                }
+
+                List<BankAccount> accounts = customer.getAccounts();
+                System.out.println("\nNumber of accounts: " + accounts.size());
+
+                try {
+                    accounts.clear();
+                } catch (UnsupportedOperationException e) {
+                    System.out.println("Accounts list is unmodifiable");
+                }
+
+            } catch (IllegalArgumentException e) {
+                System.err.println("Transaction failed: " + e.getMessage());
+            }
+        }
     }
 }
