@@ -1,0 +1,73 @@
+public class Example_3 {
+    public static void main(String[] args) {
+
+        System.out.println("Main thread running");
+
+        try {
+            System.out.println("Main thread paused for 1 second");
+            Thread.sleep(1000);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        }
+
+        Thread thread = new Thread(() -> {
+            String threadName = Thread.currentThread().getName();
+            System.out.println(threadName + " should take 10 dots to run");
+            for (int i = 0; i < 10; i++) {
+                System.out.print(". ");
+                try {
+                    Thread.sleep(500);
+                } catch (InterruptedException e) {
+                    System.out.println("Oops, thread " + threadName + " was interrupted!");
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+            }
+            System.out.println("\n" + threadName + " has finished");
+        });
+
+        Thread threadMonitor = new Thread(() -> {
+            long now = System.currentTimeMillis();
+            while (thread.isAlive()) {
+                try {
+                    Thread.sleep(1000);
+                    if (System.currentTimeMillis() - now > 6000) {
+                        thread.interrupt();
+                    }
+                } catch (InterruptedException e) {
+                    e.printStackTrace();
+                }
+            }
+        });
+
+        Thread installedThread = new Thread(() -> {
+            try {
+                for (int i = 0; i < 3; i++) {
+                    Thread.sleep(250);
+                    System.out.println("Installation step " + (i + 1) + " is completed");
+                }
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        });
+
+        System.out.println("Starting thread");
+        thread.start();
+
+        threadMonitor.start();
+
+        try {
+            thread.join();
+        } catch (InterruptedException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (thread.isInterrupted()) {
+            installedThread.start();
+        } else {
+            System.out.println("Thread was not interrupted, " +
+                    installedThread.getName() + " will not be started");
+        }
+
+    }
+}
